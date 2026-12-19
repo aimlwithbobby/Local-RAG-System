@@ -36,7 +36,20 @@ from langchain_community.vectorstores import Chroma
 from langchain_community.llms import Ollama
 
 app = Flask(__name__)
-CORS(app)
+LOCAL_HOSTS = ("127.0.0.1:5000", "localhost:5000")
+LOCAL_ORIGINS = tuple(f"http://{host}" for host in LOCAL_HOSTS)
+CORS(app, origins=LOCAL_ORIGINS, always_send=False)
+
+
+@app.before_request
+def check_local_request():
+    # CORS alone cannot prevent a cross-origin form from submitting a request.
+    if request.host.lower() not in LOCAL_HOSTS:
+        return jsonify(error="Invalid host"), 400
+    origin = request.headers.get("Origin")
+    if origin is not None and origin not in LOCAL_ORIGINS:
+        return jsonify(error="Origin not allowed"), 403
+
 
 DOCS_FOLDER = "data"
 vectorstore = None
@@ -820,4 +833,4 @@ if __name__ == "__main__":
     print(f"  Pre-gen    : 5 LLM calls after upload")
     print("  Open http://localhost:5000")
     print("=" * 45)
-    app.run(debug=False, host="0.0.0.0", port=5000, threaded=True)
+    app.run(debug=False, host="127.0.0.1", port=5000, threaded=True)
