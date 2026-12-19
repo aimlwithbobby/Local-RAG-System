@@ -238,6 +238,14 @@ python app.py
 http://localhost:5000
 ```
 
+### Local-only access
+
+Running `python app.py` binds Flask to `127.0.0.1:5000` on this computer. You can also open `http://127.0.0.1:5000`. Devices on your network cannot connect directly to this listener.
+
+Flask accepts only those two host names on port 5000. CORS allows only the two HTTP origins above. Requests with other Origin values receive HTTP 403 before any route runs. Local clients such as curl can omit Origin.
+
+There is no login. Anyone with local access to the API can read, upload, or delete shared documents. Use this on a trusted computer and avoid exposing the port through a proxy or tunnel.
+
 ---
 
 ## Usage
